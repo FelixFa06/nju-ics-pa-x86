@@ -1,6 +1,8 @@
 #include "memory/mmu/cache.h"
 #include <stdlib.h>
 
+#ifdef CACHE_ENABLED
+
 // Cache
 CacheLine cache[CACHE_SIZE];
 // DRAM
@@ -58,7 +60,7 @@ uint32_t cache_read(paddr_t paddr, size_t len)
 	for (int i = group_base; i < group_base + CACHE_GROUP_SIZE; i++)
 		if (cache[i].valid && cache[i].tag == tag(paddr)) // cache hit
 		{
-			memcpy(&ret, cache[i].data + offset(paddr) + 1, len);
+			memcpy(&ret, cache[i].data + offset(paddr), len);
 			return ret;
 		}
 	// cache miss
@@ -78,3 +80,5 @@ uint32_t cache_read(paddr_t paddr, size_t len)
 	cache[index].valid = 1;
 	return ret;
 }
+
+#endif
