@@ -5,6 +5,16 @@
 
 #ifdef CACHE_ENABLED
 
+#define CACHE_BLOCK_SIZE 64
+
+// Single line of cache
+typedef struct
+{
+    uint32_t valid : 1;
+    uint32_t tag : 23;
+    uint8_t data[CACHE_BLOCK_SIZE];
+} CacheLine;
+
 // init the cache
 void init_cache();
 
