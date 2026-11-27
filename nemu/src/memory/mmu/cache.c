@@ -1,17 +1,13 @@
 #include "memory/mmu/cache.h"
-
-#define CACHE_BLOCK_SIZE 64
-#define CACHE_SIZE 1024
-#define CACHE_GROUP_SIZE 128
-#define offset(x) ((x) & 0x3f)
-#define line(x) ((x) >> 6)
-#define group(x) (((x) >> 6) & 0x7)
-#define tag(x) ((x) >> 9)
+#include <stdlib.h>
 
 // Cache
 CacheLine cache[CACHE_SIZE];
 // DRAM
 extern uint8_t hw_mem[];
+
+uint32_t hw_mem_read(paddr_t paddr, size_t len);
+void hw_mem_write(paddr_t paddr, size_t len, uint32_t data);
 
 // init the cache
 void init_cache()
