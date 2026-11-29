@@ -76,3 +76,42 @@ make_instr_func(mov_srm162r_l) {
 	print_asm_2("mov", "", len, &rm, &r);
         return len;
 }
+
+make_instr_func(mov_cr2r_l) {
+        int len = 1;
+        uint8_t cr_num;
+        OPERAND cr, r;
+        cr.data_size = r.data_size = 32;
+        
+        len += modrm_opcode_rm(eip + 1, &cr_num, &r);
+        assert(r.type == OPR_REG);
+
+        cr.type = OPR_CREG;
+        cr.addr = cr_num;
+        operand_read(&cr);
+
+        r.val = cr.val;
+        operand_write(&r);
+
+        print_asm_2("mov", "", len, &cr, &r);
+        return len;
+}
+
+make_instr_func(mov_r2cr_l) {
+        int len = 1;
+        uint8_t cr_num;
+        OPERAND cr, r;
+        cr.data_size = r.data_size = 32;
+
+        len += modrm_opcode_rm(eip + 1, &cr_num, &r);
+        assert(r.type == OPR_REG);
+        operand_read(&r);
+
+        cr.type = OPR_CREG;
+        cr.addr = cr_num;
+        cr.val = r.val;
+        operand_write(&cr);
+
+        print_asm_2("mov", "", len, &r, &cr);
+        return len;
+}
