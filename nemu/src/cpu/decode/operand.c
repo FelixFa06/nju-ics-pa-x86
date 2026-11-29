@@ -133,6 +133,7 @@ void operand_write(OPERAND *opr)
 	case OPR_SREG:
 #ifdef IA32_SEG
 		cpu.segReg[opr->addr].val = opr->val;
+		load_sreg(opr->addr);
 #endif
 		break;
 	default:
