@@ -55,7 +55,7 @@ uint32_t vaddr_read(vaddr_t vaddr, uint8_t sreg, size_t len)
 #ifndef IA32_SEG
 	return laddr_read(vaddr, len);
 #else
-	laddr_t laddr = segment_translate(vaddr, sreg);
+	laddr_t laddr = cpu.cr0.pe ? segment_translate(vaddr, sreg) : vaddr;
 	return laddr_read(laddr, len);
 #endif
 }
@@ -66,7 +66,7 @@ void vaddr_write(vaddr_t vaddr, uint8_t sreg, size_t len, uint32_t data)
 #ifndef IA32_SEG
 	laddr_write(vaddr, len, data);
 #else
-	laddr_t laddr = segment_translate(vaddr, sreg);
+	laddr_t laddr = cpu.cr0.pe ? segment_translate(vaddr, sreg) : vaddr;
 	laddr_write(laddr, len, data);
 #endif
 }
