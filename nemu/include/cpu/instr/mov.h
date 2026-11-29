@@ -41,4 +41,6 @@ make_instr_func(cmove_rm2r_v);
 make_instr_func(mov_cr2r_l);
 make_instr_func(mov_r2cr_l);
 
+make_instr_func(mov_rm2sr_w);
+
 #endif

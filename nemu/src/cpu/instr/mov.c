@@ -115,3 +115,21 @@ make_instr_func(mov_r2cr_l) {
         print_asm_2("mov", "", len, &r, &cr);
         return len;
 }
+
+make_instr_func(mov_rm2sr_w) {
+        int len = 1;
+        uint8_t sr_num;
+        OPERAND sr, rm;
+        sr.data_size = rm.data_size = 16;
+
+        len += modrm_opcode_rm(eip + 1, &sr_num, &rm);
+        operand_read(&rm);
+
+        sr.type = OPR_SREG;
+        sr.addr = sr_num;
+        sr.val = rm.val;
+        operand_write(&sr);
+
+        print_asm_2("mov", "", len, &rm, &sr);
+        return len;
+}
