@@ -45,8 +45,18 @@ uint32_t laddr_read(laddr_t laddr, size_t len)
 #ifndef IA32_PAGE
 	return paddr_read(laddr, len);
 #else
-	paddr_t paddr = cpu.cr0.pg ? page_translate(laddr) : laddr;
-	return paddr_read(paddr, len);
+	if (!cpu.cr0.pg)
+		return paddr_read(laddr, len);
+
+	/* split the access if it crosses a page boundary */
+	uint32_t page_left = PAGE_SIZE - (laddr & PAGE_MASK);
+	if (len > page_left)
+	{
+		uint32_t low = paddr_read(page_translate(laddr), page_left);
+		uint32_t high = paddr_read(page_translate(laddr + page_left), len - page_left);
+		return (high << (page_left * 8)) | low;
+	}
+	return paddr_read(page_translate(laddr), len);
 #endif
 }
 
@@ -56,8 +66,23 @@ void laddr_write(laddr_t laddr, size_t len, uint32_t data)
 #ifndef IA32_PAGE
 	paddr_write(laddr, len, data);
 #else
-	paddr_t paddr = cpu.cr0.pg ? page_translate(laddr) : laddr;
-	paddr_write(paddr, len, data);
+	if (!cpu.cr0.pg)
+	{
+		paddr_write(laddr, len, data);
+		return;
+	}
+
+	/* split the access if it crosses a page boundary */
+	uint32_t page_left = PAGE_SIZE - (laddr & PAGE_MASK);
+	if (len > page_left)
+	{
+		uint32_t mask = (1u << (page_left * 8)) - 1;
+		paddr_write(page_translate(laddr), page_left, data & mask);
+		paddr_write(page_translate(laddr + page_left), len - page_left,
+					data >> (page_left * 8));
+		return;
+	}
+	paddr_write(page_translate(laddr), len, data);
 #endif
 }
 
