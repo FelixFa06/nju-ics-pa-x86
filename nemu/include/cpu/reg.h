@@ -53,6 +53,19 @@ typedef union
 } CR0;
 #endif
 
+#ifdef IA32_PAGE
+// define type CR3
+typedef union
+{
+	struct
+	{
+		uint32_t reserve : 12;
+		uint32_t pd_base : 20;
+	};
+	uint32_t val;
+} CR3;
+#endif
+
 // define the structure of registers
 typedef struct
 {
@@ -79,7 +92,8 @@ typedef struct
 	uint32_t eip;
 
 	// EFLAGS
-	union {
+	union
+	{
 		struct
 		{
 			uint32_t CF : 1;
@@ -107,7 +121,8 @@ typedef struct
 #ifdef IA32_SEG
 	GDTR gdtr; // GDTR
 	// segment registers
-	union {
+	union
+	{
 		SegReg segReg[6];
 		struct
 		{
@@ -120,7 +135,7 @@ typedef struct
 	uint8_t dummy_seg[142]; // make __ref_ instructions safe to use
 #endif
 #ifdef IA32_PAGE
-	// control registers, todo: define type CR3
+	// control registers
 	CR3 cr3;
 #else
 	uint8_t dummy_page[4];

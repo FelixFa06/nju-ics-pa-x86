@@ -36,10 +36,16 @@ uint32_t loader()
 	{
 		if (ph->p_type == PT_LOAD)
 		{
-/* TODO: copy the segment from the ELF file to its proper memory area */
+#ifndef IA32_PAGE
+			/* copy the segment from the ELF file to its proper memory area */
 			memcpy((void *)ph->p_vaddr, (void *)elf + ph->p_offset, ph->p_filesz);
-/* TODO: zeror the memory area [vaddr + file_sz, vaddr + mem_sz) */
+			/* zeror the memory area [vaddr + file_sz, vaddr + mem_sz) */
 			memset((void *)ph->p_vaddr + ph->p_filesz, 0, ph->p_memsz - ph->p_filesz);
+#else
+			uint32_t pa = mm_malloc(ph->p_vaddr, ph->p_memsz);
+			memcpy(pa_to_va(pa), (void *)elf + ph->p_offset, ph->p_filesz);
+			memset(pa_to_va(pa) + ph->p_filesz, 0, ph->p_memsz - ph->p_filesz);
+#endif
 
 #ifdef IA32_PAGE
 			/* Record the program break for future use */
