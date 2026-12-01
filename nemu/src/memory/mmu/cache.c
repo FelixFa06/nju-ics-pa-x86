@@ -3,6 +3,12 @@
 
 #ifdef CACHE_ENABLED
 
+// Split a physical address into offset / group index / tag
+#define offset(x) ((x) & 0x3f)
+#define line(x) ((x) >> 6)
+#define group(x) (((x) >> 6) & 0x7)
+#define tag(x) ((x) >> 9)
+
 // Cache
 CacheLine cache[CACHE_SIZE];
 // DRAM
