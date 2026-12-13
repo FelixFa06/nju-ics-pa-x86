@@ -150,7 +150,7 @@ typedef struct
 
 #ifdef IA32_INTR
 	// interrupt
-	IDTR idtr; // IDTR, todo: define type IDTR
+	IDTR idtr; // IDTR
 	uint8_t intr;
 #else
 	uint8_t dummy_intr[7];
