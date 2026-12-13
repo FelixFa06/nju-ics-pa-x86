@@ -11,6 +11,13 @@ typedef struct
 	uint32_t base : 32;
 } GDTR;
 
+// define type IDTR
+typedef struct
+{
+	uint32_t limit : 16;
+	uint32_t base : 32;
+} IDTR;
+
 // define type SegReg
 typedef struct
 {
