@@ -20,7 +20,6 @@ make_instr_func(int_)
 
     print_asm_1("int", "", 1 + imm.data_size / 8, &imm);
 
-    assert(intr_no == 0x80); // NEMU only support "int 0x80".
     raise_sw_intr(intr_no);
 
     return 0;
