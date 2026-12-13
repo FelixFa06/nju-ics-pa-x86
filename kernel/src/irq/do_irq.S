@@ -33,7 +33,7 @@
 asm_do_irq:
 	pushal
 
-	pushl %esp		# ???
+	pushl %esp		# push the address of TrapFrame as arg.
 	call irq_handle
 	
 	addl $4, %esp
