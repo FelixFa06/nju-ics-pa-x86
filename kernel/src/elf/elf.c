@@ -43,7 +43,11 @@ uint32_t loader()
 			memset((void *)ph->p_vaddr + ph->p_filesz, 0, ph->p_memsz - ph->p_filesz);
 #else
 			uint32_t pa = mm_malloc(ph->p_vaddr, ph->p_memsz);
+#ifndef HAS_DEVICE_IDE
 			memcpy(pa_to_va(pa), (void *)elf + ph->p_offset, ph->p_filesz);
+#else
+			ide_read(pa_to_va(pa), ELF_OFFSET_IN_DISK + ph->p_offset, ph->p_filesz);
+#endif
 			memset(pa_to_va(pa) + ph->p_filesz, 0, ph->p_memsz - ph->p_filesz);
 #endif
 
