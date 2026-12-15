@@ -10,14 +10,28 @@ PDE *get_updir();
 
 void create_video_mapping()
 {
-
-	/* TODO: create an identical mapping from virtual memory area
+	/* create an identical mapping from virtual memory area
 	 * [0xa0000, 0xa0000 + SCR_SIZE) to physical memeory area
-	 * [0xa0000, 0xa0000 + SCR_SIZE) for user program. You may define
-	 * some page tables to create this mapping.
+	 * [0xa0000, 0xa0000 + SCR_SIZE) for user program.
 	 */
+	PDE *updir = get_updir();
+	uint32_t pdir_idx = VMEM_ADDR / PT_SIZE;
+	PTE *pt;
 
-	panic("please implement me");
+	if (!updir[pdir_idx].present)
+	{
+		static PTE vptable[NR_PTE] align_to_page;
+		updir[pdir_idx].val = make_pde(va_to_pa(vptable));
+		pt = vptable;
+	}
+	else
+		pt = (PTE *)pa_to_va(updir[pdir_idx].page_frame << 12);
+	
+	uint32_t vpn_start = VMEM_ADDR / PAGE_SIZE;
+	uint32_t nr_page = (SCR_SIZE + PAGE_SIZE - 1) / PAGE_SIZE;
+	
+	for(uint32_t i = 0; i < nr_page; i++)
+		pt[vpn_start + i].val = make_pte(VMEM_ADDR + i * PAGE_SIZE);
 }
 
 void video_mapping_write_test()

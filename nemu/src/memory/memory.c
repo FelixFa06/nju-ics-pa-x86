@@ -21,17 +21,28 @@ void hw_mem_write(paddr_t paddr, size_t len, uint32_t data)
 
 uint32_t paddr_read(paddr_t paddr, size_t len)
 {
-	uint32_t ret = 0;
-#ifdef CACHE_ENABLED
-	ret = cache_read(paddr, len);
-#else
-	ret = hw_mem_read(paddr, len);
+#ifdef HAS_DEVICE_VGA
+	int map_no = is_mmio(paddr);
+	if (map_no != -1)
+		return mmio_read(paddr, len, map_no);
 #endif
-	return ret;
+#ifdef CACHE_ENABLED
+	return cache_read(paddr, len);
+#else
+	return hw_mem_read(paddr, len);
+#endif
 }
 
 void paddr_write(paddr_t paddr, size_t len, uint32_t data)
 {
+#ifdef HAS_DEVICE_VGA
+	int map_no = is_mmio(paddr);
+	if (map_no != -1)
+	{
+		mmio_write(paddr, len, data, map_no);
+		return;
+	}
+#endif
 #ifdef CACHE_ENABLED
 	cache_write(paddr, len, data);
 #else
